@@ -1,0 +1,11 @@
+# Replace placeholders locally. This file is not a usable VPN identity.
+[Interface]
+PrivateKey = REPLACE_WITH_YOUR_PRIVATE_KEY
+Address = 10.77.0.2/32
+
+[Peer]
+PublicKey = REPLACE_WITH_SERVER_PUBLIC_KEY
+# PresharedKey = REPLACE_WITH_PRESHARED_KEY_IF_USED
+Endpoint = vpn.example.org:51820
+AllowedIPs = 10.20.0.21/32
+PersistentKeepalive = 25

@@ -1,0 +1,8 @@
+# Reviewed upstream test fixtures and C enum identifiers; no device credentials.
+module-source/wg-kernel-source.tar.gz!wg-kernel-source/compat/wireguard-linux-compat-1.0.20220627.tar.gz!wireguard-linux-compat-1.0.20220627/src/tests/debug.mk:generic-api-key:40
+module-source/wg-kernel-source.tar.gz!wg-kernel-source/compat/wireguard-linux-compat-1.0.20220627.tar.gz!wireguard-linux-compat-1.0.20220627/src/tests/debug.mk:generic-api-key:53
+module-source/wg-kernel-source.tar.gz!wg-kernel-source/compat/wireguard-linux-compat-1.0.20220627.tar.gz!wireguard-linux-compat-1.0.20220627/src/tests/debug.mk:generic-api-key:65
+module-source/wg-kernel-source.tar.gz!wg-kernel-source/src/include/net/nl802154.h:generic-api-key:392
+module-source/wg-kernel-source.tar.gz!wg-kernel-source/src/include/net/nl802154.h:generic-api-key:419
+module-source/wg-kernel-source.tar.gz!wg-kernel-source/src/include/net/nl802154.h:generic-api-key:432
+module-source/wg-kernel-source.tar.gz!wg-kernel-source/src/include/uapi/linux/nl80211.h:generic-api-key:3551

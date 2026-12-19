@@ -1,0 +1,106 @@
+QEMU MIPS, synthetic profiles, guest module preloaded. See TESTS.md.
+Expected errors in cases 2 and 3 are followed by rollback checks.
+
+Case 1 / test
+STARTING_CASE_split
+invoking VM mock probe
+Testing in RAM. Waiting for a fresh handshake; default route unchanged.
+HANDSHAKE_OK default=unchanged
+RAM_TEST_OK
+PROBE_OK service stopped, no changes saved
+invoking VM mock install
+Testing in RAM. Waiting for a fresh handshake; default route unchanged.
+HANDSHAKE_OK default=unchanged
+RAM_TEST_OK
+Saving verified service and enabling startup.
+UP tswg0 routes=10.9.0.1/32 keepalive=25s tx=180 rx=92
+INSTALL_OK autostart=on
+/var/config/ts4022-wg/ctl status
+autostart=true running=true module=false
+UP tswg0 routes=10.9.0.1/32 keepalive=25s tx=180 rx=92
+PASS: TCP 10.9.0.1:8080 source 10.77.0.2, 1048576 bytes each way verified
+PASS: TCP 203.0.113.12:8080 source 198.51.100.8, 16384 bytes each way verified
+OK disable
+PASS_DISABLE
+OK enable
+autostart=true running=false module=false
+STOPPED
+PASS_REMOUNT
+PASS_BOOT_HOOK_BACKGROUNDED
+PASS: TCP 203.0.113.12:8080 source 198.51.100.8, 16384 bytes each way verified
+autostart=true running=true module=false
+UP tswg0 routes=10.9.0.1/32 keepalive=25s tx=180 rx=92
+PASS: TCP 10.9.0.1:8080 source 10.77.0.2, 1048576 bytes each way verified
+PASS_BOOT
+invoking VM mock update
+OK stop
+Testing in RAM. Waiting for a fresh handshake; default route unchanged.
+HANDSHAKE_OK default=unchanged
+RAM_TEST_OK
+UP tswg0 routes=10.9.0.2/32 keepalive=25s tx=180 rx=92
+UPDATE_OK autostart=unchanged
+/var/config/ts4022-wg/ctl status
+autostart=true running=true module=false
+UP tswg0 routes=10.9.0.2/32 keepalive=25s tx=180 rx=92
+PASS: TCP 10.9.0.1:8080 source 198.51.100.8, 1048576 bytes each way verified
+PASS: TCP 10.9.0.2:8080 source 10.77.0.2, 1048576 bytes each way verified
+PASS_UPDATE
+OK uninstall
+PASS_UNINSTALL
+TEST_RESULT=0
+
+Case 2 / recovery
+STARTING_CASE_split
+invoking VM mock install
+Testing in RAM. Waiting for a fresh handshake; default route unchanged.
+HANDSHAKE_OK default=unchanged
+RAM_TEST_OK
+Saving verified service and enabling startup.
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+INSTALL_OK autostart=on
+/var/config/ts4022-wg/ctl status
+autostart=true running=true module=false
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+PASS: TCP 192.168.228.31:8080 source 10.77.0.2, 1048576 bytes each way verified
+PASS: TCP 10.9.0.1:8080 source 198.51.100.8, 16384 bytes each way verified
+PASS: TCP 203.0.113.12:8080 source 198.51.100.8, 16384 bytes each way verified
+PASS_SUBNET
+invoking VM mock update
+OK stop
+Testing in RAM. Waiting for a fresh handshake; default route unchanged.
+Trying previous profile.
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+OK start
+ERR RAM test or save: worker stopped (exit status 1), phase=FAILED no handshake within 36 s, log=/run/ts4022-wg/worker.log
+autostart=true running=true module=false
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+PASS: TCP 192.168.228.31:8080 source 10.77.0.2, 1048576 bytes each way verified
+PASS: TCP 203.0.113.12:8080 source 198.51.100.8, 16384 bytes each way verified
+PASS_UPDATE_REVERT_UNREACHABLE
+OK uninstall
+PASS_UNINSTALL
+TEST_RESULT=0
+
+Case 3 / check-activation
+STARTING_CASE_bare
+invoking VM mock install
+Testing in RAM. Waiting for a fresh handshake; default route unchanged.
+ERR RAM test or save: worker stopped (exit status 42), phase=STARTING, log=/run/ts4022-wg/worker.log
+PASS_EARLY_FAILURE_CAPTURE
+ERROR: activation cancelled or timed out
+PASS_ABORT_BEFORE_COMMIT
+invoking VM mock install
+Testing in RAM. Waiting for a fresh handshake; default route unchanged.
+HANDSHAKE_OK default=unchanged
+RAM_TEST_OK
+Saving verified service and enabling startup.
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+INSTALL_OK autostart=on
+/var/config/ts4022-wg/ctl status
+autostart=true running=true module=false
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+PASS: TCP 10.9.0.1:8080 source 198.51.100.8, 131072 bytes each way verified
+PASS_RETRY_STALE_STARTING
+OK uninstall
+PASS_UNINSTALL
+TEST_RESULT=0

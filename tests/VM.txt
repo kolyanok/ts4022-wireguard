@@ -1,0 +1,125 @@
+Isolated MIPS VM. Synthetic test data. Module preloaded in guest. See TESTS.md.
+
+boot (foreign mount refusal is expected in cases)
+STARTING_CASE_bare
+BusyBox v1.22.1 (2024-01-12 14:18:26 MSK) multi-call binary.
+invoking VM mock install
+Testing in RAM. Waiting for a fresh handshake; default route unchanged.
+HANDSHAKE_OK default=unchanged
+RAM_TEST_OK
+Saving verified service and enabling startup.
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+INSTALL_OK autostart=on
+/var/config/ts4022-wg/ctl status
+autostart=true running=true module=false
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+/home/httpd/web/admin/style.css: OK
+Verified TS-4022, WG and web assets. Checking RAM overlays.
+Saving runtime and manifest. Running tunnel stays up.
+LOGO_OK logos=both WG=0.6.2 autostart=on
+autostart=true running=true module=false
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+logos=both visible=both
+/home/httpd/web/admin/LoginFiles/logo.jpg: OK
+/home/httpd/web/admin/style.css: OK
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+PASS_LIVE_UPGRADE_TEMP_HEADER
+OK stop
+PASS_REMOUNT
+  309 0        {ctl} /bin/sh /var/config/ts4022-wg/ctl boot
+  312 0        sleep 90
+logos=both
+autostart=true running=true module=false
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+logos=both visible=both
+/home/httpd/web/admin/style.css: OK
+/home/httpd/web/admin/LoginFiles/logo.jpg: OK
+PASS: TCP 10.9.0.1:8080 source 198.51.100.8, 16384 bytes each way verified
+PASS_AUTOSTART_WG_AND_LOGOS
+Verified TS-4022, WG and web assets. Checking RAM overlays.
+Saving runtime and manifest. Running tunnel stays up.
+LOGO_OFF WG=0.6.1
+autostart=true running=true module=false
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+PASS_UNDO
+OK uninstall
+TEST_RESULT=0
+
+cases (foreign mount refusal is expected in cases)
+STARTING_CASE_bare
+BusyBox v1.22.1 (2024-01-12 14:18:26 MSK) multi-call binary.
+invoking VM mock install
+Testing in RAM. Waiting for a fresh handshake; default route unchanged.
+HANDSHAKE_OK default=unchanged
+RAM_TEST_OK
+Saving verified service and enabling startup.
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+INSTALL_OK autostart=on
+/var/config/ts4022-wg/ctl status
+autostart=true running=true module=false
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+ERROR: foreign mount at /home/httpd/web/admin/LoginFiles/logo.jpg
+PASS_FOREIGN_MOUNT
+Verified TS-4022, WG and web assets. Checking RAM overlays.
+Saving runtime and manifest. Running tunnel stays up.
+LOGO_OK logos=both WG=0.6.2 autostart=on
+Verified TS-4022, WG and web assets. Checking RAM overlays.
+LOGO_OK logos=both WG=0.6.2 autostart=on
+autostart=true running=true module=false
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+logos=both visible=both
+/home/httpd/web/admin/style.css: OK
+/home/httpd/web/admin/LoginFiles/logo.jpg: OK
+Verified TS-4022, WG and web assets. Checking RAM overlays.
+LOGO_OK logos=login WG=0.6.2 autostart=on
+/home/httpd/web/admin/LoginFiles/logo.jpg: OK
+Verified TS-4022, WG and web assets. Checking RAM overlays.
+LOGO_OK logos=header WG=0.6.2 autostart=on
+/home/httpd/web/admin/style.css: OK
+Verified TS-4022, WG and web assets. Checking RAM overlays.
+LOGO_OK logos=both WG=0.6.2 autostart=on
+/home/httpd/web/admin/style.css: OK
+/home/httpd/web/admin/LoginFiles/logo.jpg: OK
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+PASS_SEPARATE_LOGOS
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+OK restart
+logos=both visible=both
+UP tswg0 routes= keepalive=25s tx=180 rx=92
+PASS_RESTART
+invoking VM mock update
+OK stop
+Testing in RAM. Waiting for a fresh handshake; default route unchanged.
+HANDSHAKE_OK default=unchanged
+RAM_TEST_OK
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+UPDATE_OK autostart=unchanged
+/var/config/ts4022-wg/ctl status
+autostart=true running=true module=false
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+logos=both visible=both
+PASS: TCP 192.168.228.31:8080 source 10.77.0.2, 16384 bytes each way verified
+PASS: TCP 10.9.0.1:8080 source 198.51.100.8, 16384 bytes each way verified
+PASS_UPDATE_KEEP_LOGOS
+OK uninstall
+PASS_CLEAN_UNINSTALL
+TEST_RESULT=0
+
+Storage fault simulation
+--- PASS: TestServiceSwap (0.13s)
+--- PASS: TestServiceSwapCrash (0.76s)
+    --- PASS: TestServiceSwapCrash/up/partial (0.04s)
+    --- PASS: TestServiceSwapCrash/up/first (0.04s)
+    --- PASS: TestServiceSwapCrash/up/both (0.05s)
+    --- PASS: TestServiceSwapCrash/up/mixed (0.08s)
+    --- PASS: TestServiceSwapCrash/up/damaged (0.06s)
+    --- PASS: TestServiceSwapCrash/up/done (0.08s)
+    --- PASS: TestServiceSwapCrash/down/partial (0.12s)
+    --- PASS: TestServiceSwapCrash/down/first (0.03s)
+    --- PASS: TestServiceSwapCrash/down/both (0.04s)
+    --- PASS: TestServiceSwapCrash/down/mixed (0.08s)
+    --- PASS: TestServiceSwapCrash/down/damaged (0.04s)
+    --- PASS: TestServiceSwapCrash/down/done (0.04s)
+--- PASS: TestServiceSwapOwnership (0.07s)

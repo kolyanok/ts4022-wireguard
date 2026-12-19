@@ -1,0 +1,195 @@
+MIPS BE memory regression, install, routing and uninstall
+
+Offline QEMU Malta 128 MiB RAM, Debian Linux 4.19.249-2, vm.overcommit_memory=0.
+A network namespace emulates the LAN client and another emulates the remote peer.
+The guest uses UBIFS and the preloaded WireGuard kernel driver built for Debian.
+Only synthetic keys and example IP addresses were used. No external connection.
+These tests cannot confirm the cause of failure on a physical TS-4022.
+The guest shim substitutes the exact Realtek platform check and the module loader.
+The guest checks /test.ko against the expected hash but uses the already loaded
+Debian guest driver. Hence the status text module=false in the VM is expected.
+Values of MemAvailable are in KiB and refer to this model only.
+
+Series A
+--------
+Same synthetic profile, extra 4,259,840-byte allocation in tmpfs for consistent
+pressure, local profile delivery instead of TLS. Same guest platform shim for
+all three builds. The first reading is before copying the installer and allocating
+the pressure pad. The second reading is after the trial. A zero VM exit status
+by itself does not mean installation succeeded. Look for PASS_INSTALL.
+
+0.6, Go 1.26.12  [old26/47000.log]
+MemAvailable:      47012 kB
+HANDSHAKE_OK routes=1 default=unchanged
+OK probe
+RAM_TEST_OK
+[   10.518535] potentially unexpected fatal signal 11.
+[   10.519019] CPU: 0 PID: 235 Comm: exe Not tainted 4.19.0-21-4kc-malta #1 Debian 4.19.249-2
+[   10.519222] $ 0   : 00000000 00000007 0000000c 00000000
+[   10.520851] CPU: 0 PID: 235 Comm: exe Not tainted 4.19.0-21-4kc-malta #1 Debian 4.19.249-2
+ERROR: worker terminated: STARTING
+Start failed. Rolling back.
+OK stop
+ERR exit status 1
+FAILURE
+STARTING
+MemAvailable:      38776 kB
+
+0.6, Go 1.25.14  [old25/47000.log]
+MemAvailable:      47000 kB
+HANDSHAKE_OK routes=1 default=unchanged
+OK probe
+RAM_TEST_OK
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+OK start
+INSTALL_OK autostart=on
+autostart=true running=true module=false
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+PASS: TCP 10.9.0.1:8080 source 198.51.100.8, 16384 bytes each way verified
+PASS: TCP 192.168.228.31:8080 source 10.77.0.2, 16384 bytes each way verified
+OK uninstall
+PASS_INSTALL
+STOPPED
+MemAvailable:      39072 kB
+
+0.6.1, Go 1.25.14  [rev2/47000.log]
+MemAvailable:      47020 kB
+HANDSHAKE_OK default=unchanged
+RAM_TEST_OK
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+INSTALL_OK autostart=on
+autostart=true running=true module=false
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+PASS: TCP 10.9.0.1:8080 source 198.51.100.8, 16384 bytes each way verified
+PASS: TCP 192.168.228.31:8080 source 10.77.0.2, 16384 bytes each way verified
+OK uninstall
+PASS_INSTALL
+STOPPED
+MemAvailable:      39124 kB
+
+0.6.1, higher memory pressure, Go 1.25.14  [rev2/40680.log]
+MemAvailable:      40712 kB
+HANDSHAKE_OK default=unchanged
+RAM_TEST_OK
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+INSTALL_OK autostart=on
+autostart=true running=true module=false
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+PASS: TCP 10.9.0.1:8080 source 198.51.100.8, 16384 bytes each way verified
+PASS: TCP 192.168.228.31:8080 source 10.77.0.2, 16384 bytes each way verified
+OK uninstall
+PASS_INSTALL
+STOPPED
+MemAvailable:      32812 kB
+
+0.6.1, clean refusal if memory check fails  [rev3/28672.log]
+MemAvailable:      28680 kB
+ERR RAM test or save: worker stopped (exit status 1), phase=FAILED low RAM before module load, log=/run/ts4022-wg/worker.log
+FAILURE
+FAILED low RAM before module load
+MemAvailable:      20888 kB
+
+Series B
+--------
+Go TLS importer with test sender in a client network namespace inside the VM.
+The sender checks the console pin before releasing the synthetic profile, then
+transfers the profile and the pinned binaries over TLS. No extra pressure pad.
+The initial value is before setup staging. START_INSTALL indicates the installer
+was copied into tmpfs and the test TLS sender is also using guest memory.
+The third reading is after the trial. No Mac or production Python CLI was used.
+TLS trial output was buffered in a temporary guest file. Kernel messages print
+before replayed installer messages even when they happened later.
+Traffic to 192.168.228.31 goes through the tunnel only in the /24 tests.
+198.51.100.8 is the direct WAN source and 10.77.0.2 is the tunnel source.
+
+0.6 TLS, Go 1.26.12  [tlsold26/45500.log]
+MemAvailable:      45552 kB
+START_INSTALL
+MemAvailable:      37032 kB
+PASS: TLS 1:1 transfer with console certificate pin
+[   12.766160] potentially unexpected fatal signal 11.
+[   12.766624] CPU: 0 PID: 245 Comm: exe Not tainted 4.19.0-21-4kc-malta #1 Debian 4.19.249-2
+[   12.766866] $ 0   : 00000000 00000003 0000000c 00000000
+[   12.768597] CPU: 0 PID: 245 Comm: exe Not tainted 4.19.0-21-4kc-malta #1 Debian 4.19.249-2
+HANDSHAKE_OK routes=1 default=unchanged
+OK probe
+RAM_TEST_OK
+ERROR: worker terminated: STARTING
+Start failed. Rolling back.
+OK stop
+ERROR: exit status 1
+FAILURE
+STARTING
+MemAvailable:      39308 kB
+
+0.6.1 TLS, Go 1.25.14, one /24  [tlsrev2/45500.log]
+MemAvailable:      45508 kB
+START_INSTALL
+MemAvailable:      37232 kB
+PASS: TLS 1:1 transfer with console certificate pin
+HANDSHAKE_OK default=unchanged
+RAM_TEST_OK
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+INSTALL_OK autostart=on
+autostart=true running=true module=false
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+PASS: TCP 10.9.0.1:8080 source 198.51.100.8, 16384 bytes each way verified
+PASS: TCP 192.168.228.31:8080 source 10.77.0.2, 16384 bytes each way verified
+OK uninstall
+PASS_INSTALL
+STOPPED
+MemAvailable:      39400 kB
+
+0.6.1 TLS, Go 1.25.14, one /24  [tlsrev2/47000.log]
+MemAvailable:      47044 kB
+START_INSTALL
+MemAvailable:      38768 kB
+PASS: TLS 1:1 transfer with console certificate pin
+HANDSHAKE_OK default=unchanged
+RAM_TEST_OK
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+INSTALL_OK autostart=on
+autostart=true running=true module=false
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+PASS: TCP 10.9.0.1:8080 source 198.51.100.8, 16384 bytes each way verified
+PASS: TCP 192.168.228.31:8080 source 10.77.0.2, 16384 bytes each way verified
+OK uninstall
+PASS_INSTALL
+STOPPED
+MemAvailable:      40932 kB
+
+0.6.1 TLS, Go 1.25.14, one /24  [tlsrev2/40680.log]
+MemAvailable:      40700 kB
+START_INSTALL
+MemAvailable:      32432 kB
+PASS: TLS 1:1 transfer with console certificate pin
+HANDSHAKE_OK default=unchanged
+RAM_TEST_OK
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+INSTALL_OK autostart=on
+autostart=true running=true module=false
+UP tswg0 routes=192.168.228.0/24 keepalive=25s tx=180 rx=92
+PASS: TCP 10.9.0.1:8080 source 198.51.100.8, 16384 bytes each way verified
+PASS: TCP 192.168.228.31:8080 source 10.77.0.2, 16384 bytes each way verified
+OK uninstall
+PASS_INSTALL
+STOPPED
+MemAvailable:      34616 kB
+
+0.6.1 TLS, Go 1.25.14, no routed networks  [tlsrev2/40680-bare.log]
+MemAvailable:      40724 kB
+START_INSTALL
+MemAvailable:      32448 kB
+PASS: TLS 1:1 transfer with console certificate pin
+HANDSHAKE_OK default=unchanged
+RAM_TEST_OK
+UP tswg0 routes= keepalive=25s tx=148 rx=92
+INSTALL_OK autostart=on
+autostart=true running=true module=false
+UP tswg0 routes= keepalive=25s tx=148 rx=92
+PASS: TCP 10.9.0.1:8080 source 198.51.100.8, 16384 bytes each way verified
+PASS: TCP 192.168.228.31:8080 source 198.51.100.8, 16384 bytes each way verified
+OK uninstall
+PASS_INSTALL
+STOPPED
+MemAvailable:      34660 kB
