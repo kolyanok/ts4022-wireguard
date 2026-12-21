@@ -38,6 +38,7 @@ python3 setup.py /path/to/client.conf --update --route 10.20.0.21/32
 ## Остальные доработки
 
 - [Удалённый контроллер UniFi](docs/unifi.md): маршрут к одному хосту, firewall и inform.
+- [Админка роутера через WireGuard](docs/vpn-management.md) с примером профиля, правилами pfSense и патчем службы.
 - [Отключение TR-069](docs/tr069.md): штатное меню администратора и сохранение настройки.
 - [Логотипы](docs/logos.md): `python3 logo.py`, отдельные режимы и отмена.
 - [Сборка и проверка](docs/build.md), [результаты первоначальных испытаний](TESTS.md).
